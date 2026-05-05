@@ -1,0 +1,9 @@
+[build-system]
+requires = ["setuptools", "wheel", "cython"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vmparser"
+version = "0.1.0"
+authors = [{ name="Karan" }]
+description = "Minimal VM parser with list parsing"

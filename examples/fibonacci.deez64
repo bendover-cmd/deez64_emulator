@@ -1,0 +1,11 @@
+{DATA}
+LOOP 3
+{END}
+{TEXT}
+	MOV R1,$15
+	MOV R2,$35
+	CMP R2,!=,$0
+	JUMP $2
+	MOD R2,R1,R2
+	WRITE R2
+{END}
