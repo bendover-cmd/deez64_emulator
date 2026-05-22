@@ -5,13 +5,11 @@
 
 // Register file (floats so you can cast to other types)
 double registers[10] = {0.0};
-int sp;
 int cr;
 char subarr[64];
 mem_address memory[65536];
-int stack[256];
-int next_free_addr = 0;
-
+double stack[256];
+int sp=0;
 // Hash-based store/load with fixed 128 bucket
 double retrieve(char mode,char* name,double value){
     unsigned long hash = 1469598103934665603ULL;
@@ -24,22 +22,23 @@ double retrieve(char mode,char* name,double value){
                 hash=hash*fnv_prime;
                 character++;
             };
-            strncpy(memory[hash%65536].parent_name,name,sizeof(name));
-            memory[hash%65536].payload[memory[hash%65536].indice]=value;
-            memory[hash%65536].indice++;
-            return 0.0;        
-
+            strncpy(memory[hash%65536].parent_name,name,strlen(name)+1);
+            memory[hash%65536].payload=value;  
+            return 0.0;      
         case 'd':
             while((int)name[character]!=0){
                 hash^=name[character];
                 hash=hash*fnv_prime;
                 character++;
             };
-            for(int i=0;i<128;i++){
-                return memory[hash%65536].payload[i];
-            };
+            return memory[hash%65536].payload;
+        default:
+            fprintf(stderr,"invalid mode %c\n",mode);
     };
+    return 0.0;
+    
 };
+
 // String slice helper
 char* slice(int start, int end, const char* arr) {
     int j = 0;
@@ -55,7 +54,6 @@ void execute(char *program[], int length) {
     for (int pc = 0; pc < length; pc++) {
         char* code = program[pc];
         char symbol = code[0];
-
         switch (symbol) {
             case 'm': // MOV
                 switch (code[1]) {
@@ -124,22 +122,22 @@ void execute(char *program[], int length) {
             case 'w': // WRITE
                 switch (code[1]) {
                     case '$':
-                        printf("%s", &code[2]);
+                        printf("%s\n", &code[2]);
                         break;
                     case 's':
-                        printf("%g", stack[atoi(&code[2])]);
+                        printf("%f\n", stack[atoi(&code[2])]);
                         break;
                     default:
-                        printf("%g", registers[code[2]-'0']);
+                        printf("%f\n", registers[code[2]-'0']);
                         break;
                 }
                 break;
 
             case 'c': // CMP
-                // simplified: compare register vs immediate/stack/reg
                 switch (code[1]) {
                     case '$': {
                         char *end;
+
                         double right = strtod(&code[4], &end);
                         switch (code[3]) {
                             case '=': cr = (registers[code[2]-'0'] == right); break;
@@ -148,11 +146,11 @@ void execute(char *program[], int length) {
                             case '>': cr = (registers[code[2]-'0'] >  right); break;
                             case ']': cr = (registers[code[2]-'0'] <= right); break;
                             case '[': cr = (registers[code[2]-'0'] >= right); break;
-                        }
+                        };
+                    };
                         if (!cr) pc++;
                         break;
-                    }
-                    case 's': {
+                    case 's': 
                         double right = stack[atoi(&code[4])];
                         switch (code[3]) {
                             case '=': cr = (registers[code[2]-'0'] == right); break;
@@ -161,11 +159,9 @@ void execute(char *program[], int length) {
                             case '>': cr = (registers[code[2]-'0'] >  right); break;
                             case ']': cr = (registers[code[2]-'0'] <= right); break;
                             case '[': cr = (registers[code[2]-'0'] >= right); break;
-                        }
                         if (!cr) pc++;
                         break;
-                    }
-                    default: {
+                    default: 
                         switch (code[3]) {
                             case '=': cr = (registers[code[2]-'0'] == registers[code[4]-'0']); break;
                             case '!': cr = (registers[code[2]-'0'] != registers[code[4]-'0']); break;
@@ -176,8 +172,7 @@ void execute(char *program[], int length) {
                         }
                         if (!cr) pc++;
                         break;
-                    }
-                }
+                };
                 break;
 
             case '9': // MOD
@@ -203,12 +198,33 @@ void execute(char *program[], int length) {
             case 'S': // STOP
                 return;
 
-            case 'l': // STORE to memory
-                retrieve('e', &code[4], registers[code[3]-'0']);
+            case 'l': // LOAD to memory
+                retrieve('e', &code[2],registers[code[1]-'0']);
                 break;
-
-    
-                case '8': // LOAD from memory
-                registers[code[2]-'0'] = retrieve('d', &code[4],0.0);
+            case '8': // STORE to memory
+                 retrieve('d', &code[2],registers[code[1]-'0']);
+                break;
+            case 'u':
+            switch(code[1]){
+            char *end;
+            case '$':
+            stack[++sp]=strtod(&code[3],&end);
+            break;
+            default:
+            stack[++sp]=registers[code[3]-'0'];
+            break;
             };
+            sp++;
+            break;
+            case 'o':
+            registers[code[1]-'0']=stack[sp];
+            sp--;
+            break;
+            default:
+                printf("%c\n",code[1]);
+                printf("%s\n","you pulled that out of your ahh,didn't you?");
+                break;
+        };
+};
+};
 };

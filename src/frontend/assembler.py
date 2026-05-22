@@ -40,10 +40,9 @@ for i in program_code:
     except IndexError:
         assembled_code.append('S')
 print(assembled_code)
-"""lib.execute.argtypes = [ctypes.POINTER(ctypes.c_char_p), ctypes.c_int]
+lib.execute.argtypes = [ctypes.POINTER(ctypes.c_char_p), ctypes.c_int]
 lib.execute.restype = None
 arr = (ctypes.c_char_p * len(assembled_code))(
 *[s.encode('utf-8') for s in assembled_code]
 )
-time.sleep(1)
-lib.execute(arr, len(assembled_code))"""
+lib.execute(arr, len(assembled_code))

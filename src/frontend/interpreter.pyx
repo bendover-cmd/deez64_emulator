@@ -38,6 +38,11 @@ def parse(parsing_mode,instr):
             dest=instr[1][1]
             src1=instr[-2][1]
             src2=instr[-1][1:]
+        if instr[-1][0]=="S":
+            im="s"
+            dest=instr[1][1]
+            src1=instr[-2][1]
+            src2=instr[-1][1:]
     op = opcodes[instr[0].lower()]
 
     if op == 'm':

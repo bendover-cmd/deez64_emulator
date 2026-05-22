@@ -1,13 +1,9 @@
 UNAME_S := $(shell uname -s)
 OSNAME  := $(OS)
-CC      := gcc
-
 # Universal optimization flags (AVX1 only)
-CFLAGS := -O3 -march=native -mtune=native -flto -funroll-loops -mavx -Wall -Wextra -DNDEBUG
-
 ifeq ($(UNAME_S),Linux)
 all:
-    $(CC) -shared -fPIC cpu.c -o cpu.so $(CFLAGS) \
+<TAB>gcc -shared -fPIC cpu.c -o cpu.so -O3 -march=native -mtune=native -flto -funroll-loops -mavx -Wall -Wextra -DNDEBUG \
         -lraylib -lm -ldl -lpthread -lGL -lX11
 clang:
     clang -shared -fPIC cpu.c -o cpu.so $(CFLAGS) \

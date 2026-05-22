@@ -1,0 +1,5 @@
+{DATA}
+{END}
+{TEXT}
+MOV R1,$1
+{END}
